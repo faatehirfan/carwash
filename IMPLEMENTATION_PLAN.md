@@ -505,9 +505,9 @@ Fallback: on the booking status page, add `wire:poll.10s` while the status is pe
 ### Week 1: Booking core and real-time
 
 **Day 1: Foundation**
-- [ ] Confirm Section 1 assumptions and freeze scope
-- [ ] Setup Section 3, `config/carwash.php`, `CLAUDE.md`/`AGENTS.md` pointer
-- [ ] Migrations, models, enums, factories, seeders (3 services, 3 vehicle types, 3 bays, opening hours, admin user)
+- [x] Confirm Section 1 assumptions and freeze scope
+- [x] Setup Section 3, `config/carwash.php`, `CLAUDE.md`/`AGENTS.md` pointer
+- [x] Migrations, models, enums, factories, seeders (3 services, 3 vehicle types, 3 bays, opening hours, admin user)
 - [ ] Get BayarCash sandbox keys and read the docs
 - **Done when:** `migrate:fresh --seed` works and a test broadcast appears in `reverb:start --debug`.
 
