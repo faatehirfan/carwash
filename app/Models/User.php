@@ -58,7 +58,9 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 
     public function isStaff(): bool
     {
-        return $this->role === UserRole::Admin || $this->role === UserRole::Staff;
+        return match ($this->role) {
+            UserRole::Admin, UserRole::Staff => true,
+        };
     }
 
     /**
