@@ -30,6 +30,6 @@ class Service extends Model
      */
     public function options(): HasMany
     {
-        return $this->hasMany(ServiceOption::class);
+        return $this->hasMany(ServiceOption::class)->orderBy('price_sen');
     }
 }
