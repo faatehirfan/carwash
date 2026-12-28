@@ -512,7 +512,7 @@ Fallback: on the booking status page, add `wire:poll.10s` while the status is pe
 - **Done when:** `migrate:fresh --seed` works and a test broadcast appears in `reverb:start --debug`.
 
 **Day 2: Customer UI**
-- [ ] Layout, service list, booking form, date and time picker
+- [x] Layout, service list, booking form, date and time picker
 - **Done when:** a user can walk through the form on mobile width with seeded data.
 
 **Day 3: Auth and admin shell**
