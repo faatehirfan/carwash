@@ -516,7 +516,7 @@ Fallback: on the booking status page, add `wire:poll.10s` while the status is pe
 - **Done when:** a user can walk through the form on mobile width with seeded data.
 
 **Day 3: Auth and admin shell**
-- [ ] Roles, middleware, policies, dashboard, disable registration
+- [x] Roles, middleware, policies, dashboard, disable registration
 - **Done when:** guests cannot reach `/admin`, and staff cannot reach admin-only pages.
 
 **Day 4: Management and availability**

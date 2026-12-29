@@ -31,6 +31,16 @@ class DatabaseSeeder extends Seeder
             ],
         );
 
+        User::query()->updateOrCreate(
+            ['email' => 'staff@carwash.test'],
+            [
+                'name' => 'Staff User',
+                'role' => UserRole::Staff,
+                'password' => 'password',
+                'email_verified_at' => now(),
+            ],
+        );
+
         foreach (['Bay 1', 'Bay 2', 'Bay 3'] as $bayName) {
             Bay::query()->firstOrCreate(
                 ['name' => $bayName],
