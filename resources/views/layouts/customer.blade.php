@@ -16,8 +16,8 @@
                             {{ __('Open daily · MYT') }}
                         </flux:text>
                         @auth
-                            <flux:button size="sm" variant="ghost" :href="route('dashboard')" wire:navigate>
-                                {{ __('Dashboard') }}
+                            <flux:button size="sm" variant="ghost" :href="route('admin.dashboard')" wire:navigate>
+                                {{ __('Admin') }}
                             </flux:button>
                         @endauth
                     </div>

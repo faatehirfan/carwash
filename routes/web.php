@@ -6,7 +6,22 @@ Route::livewire('/', 'pages::booking.service-list')->name('home');
 Route::livewire('/book/{service:slug}', 'pages::booking.create')->name('booking.create');
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::view('dashboard', 'dashboard')->name('dashboard');
+    Route::redirect('/dashboard', '/admin')->name('dashboard');
+
+    Route::prefix('admin')
+        ->name('admin.')
+        ->middleware('role:admin,staff')
+        ->group(function () {
+            Route::view('/', 'pages.admin.dashboard')->name('dashboard');
+            Route::view('/bookings', 'pages.admin.bookings')->name('bookings.index');
+
+            Route::middleware('role:admin')->group(function () {
+                Route::view('/services', 'pages.admin.services')->name('services.index');
+                Route::view('/bays', 'pages.admin.bays')->name('bays.index');
+                Route::view('/hours', 'pages.admin.hours')->name('hours.index');
+                Route::view('/payments', 'pages.admin.payments')->name('payments.index');
+            });
+        });
 });
 
 require __DIR__.'/settings.php';

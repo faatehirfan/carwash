@@ -6,27 +6,47 @@
     <body class="min-h-screen bg-white dark:bg-zinc-800">
         <flux:sidebar sticky collapsible="mobile" class="border-e border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900">
             <flux:sidebar.header>
-                <x-app-logo :sidebar="true" href="{{ route('dashboard') }}" wire:navigate />
+                <x-app-logo :sidebar="true" href="{{ route('admin.dashboard') }}" wire:navigate />
                 <flux:sidebar.collapse class="lg:hidden" />
             </flux:sidebar.header>
 
             <flux:sidebar.nav>
-                <flux:sidebar.group :heading="__('Platform')" class="grid">
-                    <flux:sidebar.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>
+                <flux:sidebar.group :heading="__('Operations')" class="grid">
+                    <flux:sidebar.item icon="home" :href="route('admin.dashboard')" :current="request()->routeIs('admin.dashboard')" wire:navigate>
                         {{ __('Dashboard') }}
                     </flux:sidebar.item>
+
+                    <flux:sidebar.item icon="calendar-days" :href="route('admin.bookings.index')" :current="request()->routeIs('admin.bookings.*')" wire:navigate>
+                        {{ __('Bookings') }}
+                    </flux:sidebar.item>
                 </flux:sidebar.group>
+
+                @if (auth()->user()->isAdmin())
+                    <flux:sidebar.group :heading="__('Management')" class="grid">
+                        <flux:sidebar.item icon="sparkles" :href="route('admin.services.index')" :current="request()->routeIs('admin.services.*')" wire:navigate>
+                            {{ __('Services') }}
+                        </flux:sidebar.item>
+
+                        <flux:sidebar.item icon="squares-2x2" :href="route('admin.bays.index')" :current="request()->routeIs('admin.bays.*')" wire:navigate>
+                            {{ __('Bays') }}
+                        </flux:sidebar.item>
+
+                        <flux:sidebar.item icon="clock" :href="route('admin.hours.index')" :current="request()->routeIs('admin.hours.*')" wire:navigate>
+                            {{ __('Opening Hours') }}
+                        </flux:sidebar.item>
+
+                        <flux:sidebar.item icon="banknotes" :href="route('admin.payments.index')" :current="request()->routeIs('admin.payments.*')" wire:navigate>
+                            {{ __('Payments') }}
+                        </flux:sidebar.item>
+                    </flux:sidebar.group>
+                @endif
             </flux:sidebar.nav>
 
             <flux:spacer />
 
             <flux:sidebar.nav>
-                <flux:sidebar.item icon="folder-git-2" href="https://github.com/laravel/livewire-starter-kit" target="_blank">
-                    {{ __('Repository') }}
-                </flux:sidebar.item>
-
-                <flux:sidebar.item icon="book-open-text" href="https://laravel.com/docs/starter-kits#livewire" target="_blank">
-                    {{ __('Documentation') }}
+                <flux:sidebar.item icon="arrow-top-right-on-square" :href="route('home')" wire:navigate>
+                    {{ __('Customer Site') }}
                 </flux:sidebar.item>
             </flux:sidebar.nav>
 
