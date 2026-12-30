@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\VehicleType;
+use App\Models\Bay;
 use App\Models\BusinessHour;
 use App\Models\Service;
 use App\Models\ServiceOption;
@@ -106,6 +107,7 @@ test('time slots follow business hours, duration, closed days, and lead time', f
     $now = CarbonImmutable::create(2026, 12, 28, 9, 15, 0, 'Asia/Kuala_Lumpur');
     $this->travelTo($now);
 
+    Bay::factory()->create(['is_active' => true]);
     BusinessHour::factory()->create([
         'weekday' => $now->dayOfWeek,
         'opens_at' => '09:00:00',
@@ -137,6 +139,7 @@ test('submitting valid booking details normalizes plate number and shows review 
     $now = CarbonImmutable::create(2026, 12, 28, 8, 0, 0, 'Asia/Kuala_Lumpur');
     $this->travelTo($now);
 
+    Bay::factory()->create(['is_active' => true]);
     BusinessHour::factory()->create([
         'weekday' => $now->dayOfWeek,
         'opens_at' => '09:00:00',
@@ -171,6 +174,7 @@ test('submitting invalid booking details returns validation errors', function ()
     $now = CarbonImmutable::create(2026, 12, 28, 8, 0, 0, 'Asia/Kuala_Lumpur');
     $this->travelTo($now);
 
+    Bay::factory()->create(['is_active' => true]);
     BusinessHour::factory()->create([
         'weekday' => $now->dayOfWeek,
         'opens_at' => '09:00:00',

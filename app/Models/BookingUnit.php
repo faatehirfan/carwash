@@ -2,12 +2,16 @@
 
 namespace App\Models;
 
+use Carbon\CarbonInterface;
 use Database\Factories\BookingUnitFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property CarbonInterface $unit_starts_at
+ */
 #[Fillable(['booking_id', 'bay_id', 'unit_starts_at'])]
 class BookingUnit extends Model
 {

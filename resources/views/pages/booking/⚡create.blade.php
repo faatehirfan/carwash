@@ -1,8 +1,8 @@
 <?php
 
-use App\Models\BusinessHour;
 use App\Models\Service;
 use App\Models\ServiceOption;
+use App\Services\AvailabilityService;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Validation\Rule;
@@ -161,44 +161,7 @@ new #[Layout('layouts.customer')] #[Title('Book a Wash')] class extends Componen
             return [];
         }
 
-        $now = Date::now($this->timezone())->toImmutable();
-        $today = $now->startOfDay();
-        $maxDay = $today->addDays((int) config('carwash.max_days_ahead', 14));
-
-        if ($selectedDate->lt($today) || $selectedDate->gt($maxDay)) {
-            return [];
-        }
-
-        $businessHour = BusinessHour::query()
-            ->where('weekday', $selectedDate->dayOfWeek)
-            ->first();
-
-        if (! $businessHour || $businessHour->is_closed || ! $businessHour->opens_at || ! $businessHour->closes_at) {
-            return [];
-        }
-
-        $unitMinutes = (int) config('carwash.unit_minutes', 30);
-        $minLeadTime = $now->addMinutes((int) config('carwash.min_lead_minutes', 60));
-
-        $opensAt = CarbonImmutable::parse("{$this->date} {$businessHour->opens_at}", $this->timezone());
-        $closesAt = CarbonImmutable::parse("{$this->date} {$businessHour->closes_at}", $this->timezone());
-        $durationMinutes = $option->duration_minutes;
-
-        $slots = [];
-        $cursor = $opensAt;
-
-        while ($cursor->addMinutes($durationMinutes)->lte($closesAt)) {
-            if ($cursor->gte($minLeadTime)) {
-                $slots[] = [
-                    'value' => $cursor->format('H:i'),
-                    'label' => $cursor->format('g:i A'),
-                ];
-            }
-
-            $cursor = $cursor->addMinutes($unitMinutes);
-        }
-
-        return $slots;
+        return app(AvailabilityService::class)->availableSlots($selectedDate, $option);
     }
 
     #[Computed]

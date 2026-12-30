@@ -16,9 +16,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::view('/bookings', 'pages.admin.bookings')->name('bookings.index');
 
             Route::middleware('role:admin')->group(function () {
-                Route::view('/services', 'pages.admin.services')->name('services.index');
-                Route::view('/bays', 'pages.admin.bays')->name('bays.index');
-                Route::view('/hours', 'pages.admin.hours')->name('hours.index');
+                Route::livewire('/services', 'pages::admin.services')->name('services.index');
+                Route::livewire('/bays', 'pages::admin.bays')->name('bays.index');
+                Route::livewire('/hours', 'pages::admin.hours')->name('hours.index');
                 Route::view('/payments', 'pages.admin.payments')->name('payments.index');
             });
         });
