@@ -40,10 +40,14 @@ class AvailabilityService
             return [];
         }
 
-        $activeBayIds = Bay::query()
-            ->where('is_active', true)
-            ->pluck('id')
-            ->all();
+        /** @var list<int> $activeBayIds */
+        $activeBayIds = array_values(array_map(
+            'intval',
+            Bay::query()
+                ->where('is_active', true)
+                ->pluck('id')
+                ->all(),
+        ));
 
         if ($activeBayIds === []) {
             return [];

@@ -2,12 +2,17 @@
 
 namespace App\Models;
 
+use Carbon\CarbonInterface;
 use Database\Factories\BlockedPeriodFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property CarbonInterface $starts_at
+ * @property CarbonInterface $ends_at
+ */
 #[Fillable(['bay_id', 'starts_at', 'ends_at', 'reason'])]
 class BlockedPeriod extends Model
 {
