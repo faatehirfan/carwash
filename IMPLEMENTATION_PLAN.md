@@ -520,8 +520,8 @@ Fallback: on the booking status page, add `wire:poll.10s` while the status is pe
 - **Done when:** guests cannot reach `/admin`, and staff cannot reach admin-only pages.
 
 **Day 4: Management and availability**
-- [ ] CRUD for services/options, bays, hours, blocked periods
-- [ ] `AvailabilityService` with tests
+- [x] CRUD for services/options, bays, hours, blocked periods
+- [x] `AvailabilityService` with tests
 - **Done when:** availability tests pass and the form shows real times.
 
 **Day 5: Booking engine**
