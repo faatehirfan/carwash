@@ -525,7 +525,7 @@ Fallback: on the booking status page, add `wire:poll.10s` while the status is pe
 - **Done when:** availability tests pass and the form shows real times.
 
 **Day 5: Booking engine**
-- [ ] `CreateReservation`, unique constraint, expiry, cancellation, status page
+- [x] `CreateReservation`, unique constraint, expiry, cancellation, status page
 - **Done when:** the concurrency and expiry tests pass.
 
 **Day 6: Real-time**
