@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\BookingStatus;
 use App\Enums\VehicleType;
+use Carbon\CarbonInterface;
 use Database\Factories\BookingFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -11,6 +12,16 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @property VehicleType $vehicle_type
+ * @property BookingStatus $status
+ * @property int $amount_sen
+ * @property CarbonInterface $starts_at
+ * @property CarbonInterface $ends_at
+ * @property CarbonInterface|null $expires_at
+ * @property CarbonInterface|null $confirmed_at
+ * @property CarbonInterface|null $cancelled_at
+ */
 #[Fillable([
     'ulid',
     'reference',
