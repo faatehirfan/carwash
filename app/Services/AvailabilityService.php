@@ -110,6 +110,98 @@ class AvailabilityService
     }
 
     /**
+     * Get active bay IDs that pass business-hour, lead-time, and blocked-period checks for a start time.
+     *
+     * @return list<int>
+     */
+    public function candidateBayIds(CarbonImmutable $startsAt, ServiceOption $option): array
+    {
+        $timezone = (string) config('carwash.timezone', 'Asia/Kuala_Lumpur');
+        $unitMinutes = (int) config('carwash.unit_minutes', 30);
+        $startsAtLocal = $startsAt->setTimezone($timezone);
+
+        if ($startsAtLocal->second !== 0 || ($startsAtLocal->minute % $unitMinutes) !== 0) {
+            return [];
+        }
+
+        $selectedDate = $startsAtLocal->startOfDay();
+        $now = Date::now($timezone)->toImmutable();
+        $today = $now->startOfDay();
+        $maxDay = $today->addDays((int) config('carwash.max_days_ahead', 14));
+        $minLeadTime = $now->addMinutes((int) config('carwash.min_lead_minutes', 60));
+
+        if ($selectedDate->lt($today) || $selectedDate->gt($maxDay) || $startsAtLocal->lt($minLeadTime)) {
+            return [];
+        }
+
+        $businessHour = BusinessHour::query()
+            ->where('weekday', $selectedDate->dayOfWeek)
+            ->first();
+
+        if (! $businessHour || $businessHour->is_closed || ! $businessHour->opens_at || ! $businessHour->closes_at) {
+            return [];
+        }
+
+        $dateString = $selectedDate->toDateString();
+        $opensAt = CarbonImmutable::parse("{$dateString} {$businessHour->opens_at}", $timezone);
+        $closesAt = CarbonImmutable::parse("{$dateString} {$businessHour->closes_at}", $timezone);
+        $durationMinutes = $option->duration_minutes;
+
+        if ($closesAt->lte($opensAt) || $startsAtLocal->lt($opensAt) || $startsAtLocal->addMinutes($durationMinutes)->gt($closesAt)) {
+            return [];
+        }
+
+        /** @var list<int> $activeBayIds */
+        $activeBayIds = array_values(array_map(
+            'intval',
+            Bay::query()
+                ->where('is_active', true)
+                ->orderBy('id')
+                ->pluck('id')
+                ->all(),
+        ));
+
+        if ($activeBayIds === []) {
+            return [];
+        }
+
+        $unitsNeeded = (int) ceil($durationMinutes / $unitMinutes);
+        $slotStartUtc = $startsAtLocal->utc();
+        $slotEndUtc = $startsAtLocal->addMinutes($unitsNeeded * $unitMinutes)->utc();
+
+        $blockedPeriods = BlockedPeriod::query()
+            ->where(function ($query) use ($activeBayIds): void {
+                $query->whereNull('bay_id')
+                    ->orWhereIn('bay_id', $activeBayIds);
+            })
+            ->where('starts_at', '<', $slotEndUtc)
+            ->where('ends_at', '>', $slotStartUtc)
+            ->get(['bay_id', 'starts_at', 'ends_at']);
+
+        $candidates = [];
+
+        foreach ($activeBayIds as $bayId) {
+            $bayBlocked = false;
+
+            foreach ($blockedPeriods as $period) {
+                $appliesToBay = $period->bay_id === null || $period->bay_id === $bayId;
+
+                if ($appliesToBay && $period->starts_at->lt($slotEndUtc) && $period->ends_at->gt($slotStartUtc)) {
+                    $bayBlocked = true;
+
+                    break;
+                }
+            }
+
+            if (! $bayBlocked) {
+                $candidates[] = $bayId;
+            }
+        }
+
+        return $candidates;
+    }
+
+    /**
      * @param  list<int>  $activeBayIds
      * @param  array<int, array<int, bool>>  $occupied
      * @param  Collection<int, BlockedPeriod>  $blockedPeriods

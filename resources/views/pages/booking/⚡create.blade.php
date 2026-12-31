@@ -1,5 +1,7 @@
 <?php
 
+use App\Actions\Booking\CreateReservation;
+use App\Exceptions\SlotUnavailableException;
 use App\Models\Service;
 use App\Models\ServiceOption;
 use App\Services\AvailabilityService;
@@ -118,6 +120,40 @@ new #[Layout('layouts.customer')] #[Title('Book a Wash')] class extends Componen
         $this->reviewing = true;
     }
 
+    public function confirmBooking(CreateReservation $createReservation): void
+    {
+        $option = $this->selectedOption;
+
+        if (! $option || $this->date === '' || $this->time === '') {
+            $this->reviewing = false;
+            $this->addError('time', __('Please choose a valid date and time slot.'));
+
+            return;
+        }
+
+        $startsAt = CarbonImmutable::parse("{$this->date} {$this->time}", $this->timezone());
+
+        try {
+            $booking = $createReservation->handle([
+                'service_option_id' => $option->id,
+                'starts_at' => $startsAt,
+                'customer_name' => $this->customerName,
+                'customer_email' => $this->customerEmail,
+                'customer_phone' => $this->customerPhone,
+                'plate_number' => $this->plateNumber,
+            ]);
+        } catch (SlotUnavailableException $exception) {
+            $this->reviewing = false;
+            $this->time = '';
+            unset($this->availableSlots);
+            $this->addError('time', __('Sorry, that slot was just taken. Please pick another time.'));
+
+            return;
+        }
+
+        $this->redirect(route('booking.status', $booking), navigate: true);
+    }
+
     #[Computed]
     public function selectedOption(): ?ServiceOption
     {
@@ -224,10 +260,9 @@ new #[Layout('layouts.customer')] #[Title('Book a Wash')] class extends Componen
             class="space-y-6 rounded-xl border border-zinc-200 bg-white p-6 shadow-xs dark:border-zinc-800 dark:bg-zinc-900"
         >
             <div class="space-y-1">
-                <flux:badge color="amber" size="sm">{{ __('Preview only') }}</flux:badge>
                 <flux:heading size="lg" level="2">{{ __('Review your booking') }}</flux:heading>
                 <flux:text class="text-sm">
-                    {{ __('Your details look good! Reservation holds and online payment will be enabled in the next milestone (Day 5 & Week 2).') }}
+                    {{ __('Check your details below. Confirming will hold your slot for :minutes minutes.', ['minutes' => config('carwash.hold_minutes', 15)]) }}
                 </flux:text>
             </div>
 
@@ -281,11 +316,19 @@ new #[Layout('layouts.customer')] #[Title('Book a Wash')] class extends Componen
                 </div>
 
                 <div class="flex flex-col gap-2 sm:flex-row">
-                    <flux:button type="button" variant="ghost" wire:click="editDetails">
+                    <flux:button type="button" variant="ghost" wire:click="editDetails" wire:loading.attr="disabled" wire:target="confirmBooking">
                         {{ __('Edit details') }}
                     </flux:button>
-                    <flux:button :href="route('home')" wire:navigate variant="primary">
-                        {{ __('Browse services') }}
+                    <flux:button
+                        type="button"
+                        variant="primary"
+                        wire:click="confirmBooking"
+                        wire:loading.attr="disabled"
+                        wire:target="confirmBooking"
+                        data-test="confirm-booking-button"
+                    >
+                        <span wire:loading.remove wire:target="confirmBooking">{{ __('Confirm & hold slot') }}</span>
+                        <span wire:loading wire:target="confirmBooking">{{ __('Reserving slot...') }}</span>
                     </flux:button>
                 </div>
             </div>
