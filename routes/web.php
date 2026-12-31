@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::livewire('/', 'pages::booking.service-list')->name('home');
 Route::livewire('/book/{service:slug}', 'pages::booking.create')->name('booking.create');
+Route::livewire('/bookings/{booking:ulid}', 'pages::booking.status')->name('booking.status');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::redirect('/dashboard', '/admin')->name('dashboard');
