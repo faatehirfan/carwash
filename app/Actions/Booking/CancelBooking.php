@@ -3,6 +3,8 @@
 namespace App\Actions\Booking;
 
 use App\Enums\BookingStatus;
+use App\Events\BookingCancelled;
+use App\Events\SlotReleased;
 use App\Models\Booking;
 use DomainException;
 use Illuminate\Support\Facades\DB;
@@ -32,6 +34,13 @@ class CancelBooking
             ]);
 
             $locked->units()->delete();
+
+            $date = $locked->starts_at
+                ->setTimezone((string) config('carwash.timezone', 'Asia/Kuala_Lumpur'))
+                ->toDateString();
+
+            SlotReleased::dispatch($date);
+            BookingCancelled::dispatch($locked);
 
             return $locked;
         });

@@ -3,6 +3,8 @@
 namespace App\Actions\Booking;
 
 use App\Enums\BookingStatus;
+use App\Events\BookingCreated;
+use App\Events\SlotReserved;
 use App\Exceptions\SlotUnavailableException;
 use App\Models\Booking;
 use App\Models\BookingUnit;
@@ -105,6 +107,9 @@ class CreateReservation
                     }
 
                     BookingUnit::query()->insert($units);
+
+                    SlotReserved::dispatch($startsAtLocal->toDateString());
+                    BookingCreated::dispatch($booking);
 
                     return $booking;
                 });
