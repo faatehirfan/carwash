@@ -529,7 +529,7 @@ Fallback: on the booking status page, add `wire:poll.10s` while the status is pe
 - **Done when:** the concurrency and expiry tests pass.
 
 **Day 6: Real-time**
-- [ ] Events, channels, Livewire listeners, admin notifications
+- [x] Events, channels, Livewire listeners, admin notifications
 - **Done when:** two browsers stay in sync without refresh.
 
 **Day 7: Week 1 hardening**
