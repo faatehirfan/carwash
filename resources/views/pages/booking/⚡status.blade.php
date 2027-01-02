@@ -5,6 +5,7 @@ use App\Models\Booking;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
+use Livewire\Attributes\On;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
@@ -16,6 +17,14 @@ new #[Layout('layouts.customer')] #[Title('Booking Status')] class extends Compo
     {
         $booking->load(['serviceOption.service', 'bay']);
         $this->booking = $booking;
+    }
+
+    #[On('echo:booking.{booking.ulid},BookingCancelled')]
+    public function refreshBooking(): void
+    {
+        $this->booking->refresh();
+        $this->booking->load(['serviceOption.service', 'bay']);
+        unset($this->statusColor, $this->isPendingPayment, $this->expiresAtIso, $this->formattedSchedule);
     }
 
     #[Computed]
@@ -59,7 +68,11 @@ new #[Layout('layouts.customer')] #[Title('Booking Status')] class extends Compo
     }
 }; ?>
 
-<div class="space-y-6" @if ($this->isPendingPayment) wire:poll.10s @endif>
+<div
+    class="space-y-6"
+    @if ($this->isPendingPayment) wire:poll.10s @endif
+    x-on:echo:reconnected.window="$wire.refreshBooking()"
+>
     <div>
         <flux:link
             :href="route('home')"
@@ -92,6 +105,16 @@ new #[Layout('layouts.customer')] #[Title('Booking Status')] class extends Compo
                 x-data="{
                     expiresAt: Date.parse(@js($this->expiresAtIso)),
                     remaining: '',
+                    intervalId: null,
+                    init() {
+                        this.tick();
+                        this.intervalId = setInterval(() => this.tick(), 1000);
+                    },
+                    destroy() {
+                        if (this.intervalId !== null) {
+                            clearInterval(this.intervalId);
+                        }
+                    },
                     tick() {
                         const diff = Math.max(0, Math.floor((this.expiresAt - Date.now()) / 1000));
                         const mins = String(Math.floor(diff / 60)).padStart(2, '0');
@@ -99,7 +122,6 @@ new #[Layout('layouts.customer')] #[Title('Booking Status')] class extends Compo
                         this.remaining = `${mins}:${secs}`;
                     },
                 }"
-                x-init="tick(); const id = setInterval(() => tick(), 1000); $cleanup(() => clearInterval(id));"
                 class="flex flex-col gap-2 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 sm:flex-row sm:items-center sm:justify-between dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-200"
                 data-test="hold-countdown"
             >

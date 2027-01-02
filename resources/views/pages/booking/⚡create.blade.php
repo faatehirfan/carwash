@@ -11,6 +11,7 @@ use Illuminate\Validation\Rule;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
+use Livewire\Attributes\On;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
@@ -75,6 +76,19 @@ new #[Layout('layouts.customer')] #[Title('Book a Wash')] class extends Componen
     public function editDetails(): void
     {
         $this->reviewing = false;
+    }
+
+    #[On('echo:availability.{date},SlotReserved')]
+    #[On('echo:availability.{date},SlotReleased')]
+    public function refreshSlots(): void
+    {
+        unset($this->availableSlots);
+
+        if ($this->time !== '' && ! in_array($this->time, array_column($this->availableSlots, 'value'), true)) {
+            $this->time = '';
+            $this->reviewing = false;
+            $this->addError('time', __('Sorry, that slot was just taken. Please pick another time.'));
+        }
     }
 
     public function submit(): void
@@ -236,7 +250,37 @@ new #[Layout('layouts.customer')] #[Title('Book a Wash')] class extends Componen
     }
 }; ?>
 
-<div class="space-y-6">
+<div
+    class="space-y-6"
+    x-data="{
+        initialDate: @js($date),
+        subscribedDate: null,
+        init() {
+            this.$watch('$wire.date', (nextDate) => this.syncChannel(nextDate));
+        },
+        destroy() {
+            if (window.Echo && this.subscribedDate) {
+                window.Echo.leaveChannel(`availability.${this.subscribedDate}`);
+            }
+        },
+        syncChannel(nextDate) {
+            if (! window.Echo) {
+                return;
+            }
+            if (this.subscribedDate && this.subscribedDate !== nextDate) {
+                window.Echo.leaveChannel(`availability.${this.subscribedDate}`);
+                this.subscribedDate = null;
+            }
+            if (nextDate && nextDate !== this.initialDate && this.subscribedDate !== nextDate) {
+                window.Echo.channel(`availability.${nextDate}`)
+                    .listen('SlotReserved', () => $wire.refreshSlots())
+                    .listen('SlotReleased', () => $wire.refreshSlots());
+                this.subscribedDate = nextDate;
+            }
+        },
+    }"
+    x-on:echo:reconnected.window="$wire.refreshSlots()"
+>
     <div>
         <flux:link
             :href="route('home')"

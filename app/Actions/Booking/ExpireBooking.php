@@ -3,6 +3,7 @@
 namespace App\Actions\Booking;
 
 use App\Enums\BookingStatus;
+use App\Events\SlotReleased;
 use App\Models\Booking;
 use Illuminate\Support\Facades\DB;
 
@@ -28,6 +29,12 @@ class ExpireBooking
             ]);
 
             $locked->units()->delete();
+
+            $date = $locked->starts_at
+                ->setTimezone((string) config('carwash.timezone', 'Asia/Kuala_Lumpur'))
+                ->toDateString();
+
+            SlotReleased::dispatch($date);
 
             return true;
         });

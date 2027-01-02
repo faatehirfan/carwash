@@ -13,8 +13,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->name('admin.')
         ->middleware('role:admin,staff')
         ->group(function () {
-            Route::view('/', 'pages.admin.dashboard')->name('dashboard');
-            Route::view('/bookings', 'pages.admin.bookings')->name('bookings.index');
+            Route::livewire('/', 'pages::admin.dashboard')->name('dashboard');
+            Route::livewire('/bookings', 'pages::admin.bookings')->name('bookings.index');
 
             Route::middleware('role:admin')->group(function () {
                 Route::livewire('/services', 'pages::admin.services')->name('services.index');

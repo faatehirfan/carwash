@@ -1,6 +1,8 @@
 <?php
 
 use App\Enums\BookingStatus;
+use App\Events\SlotReleased;
+use App\Events\SlotReserved;
 use App\Models\Bay;
 use App\Models\BlockedPeriod;
 use App\Models\Booking;
@@ -138,6 +140,10 @@ new #[Layout('layouts.app')] #[Title('Opening Hours')] class extends Component {
             'reason' => trim((string) ($validated['blockReason'] ?? '')) ?: null,
         ]);
 
+        foreach ($this->affectedBookingWindowDates($startsAtUtc, $endsAtUtc) as $date) {
+            SlotReserved::dispatch($date);
+        }
+
         $this->reset(['blockBayId', 'blockStartsAt', 'blockEndsAt', 'blockReason']);
         $this->statusMessage = __('Blocked period added.');
         unset($this->blockedPeriods);
@@ -149,7 +155,14 @@ new #[Layout('layouts.app')] #[Title('Opening Hours')] class extends Component {
         $period = BlockedPeriod::query()->findOrFail($periodId);
         $this->authorize('delete', $period);
 
+        $affectedDates = $this->affectedBookingWindowDates($period->starts_at, $period->ends_at);
+
         $period->delete();
+
+        foreach ($affectedDates as $date) {
+            SlotReleased::dispatch($date);
+        }
+
         $this->statusMessage = __('Blocked period removed.');
         unset($this->blockedPeriods);
     }
@@ -190,6 +203,31 @@ new #[Layout('layouts.app')] #[Title('Opening Hours')] class extends Component {
                 'is_closed' => $record->is_closed,
             ];
         }
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function affectedBookingWindowDates(\Carbon\CarbonInterface $startsAt, \Carbon\CarbonInterface $endsAt): array
+    {
+        $timezone = $this->timezone();
+        $windowStart = CarbonImmutable::now($timezone)->startOfDay();
+        $windowEnd = $windowStart->addDays((int) config('carwash.max_days_ahead', 14));
+
+        $startDay = CarbonImmutable::instance($startsAt)->setTimezone($timezone)->startOfDay();
+        $endDay = CarbonImmutable::instance($endsAt)->setTimezone($timezone)->startOfDay();
+
+        $cursor = $startDay->greaterThan($windowStart) ? $startDay : $windowStart;
+        $limit = $endDay->lessThan($windowEnd) ? $endDay : $windowEnd;
+
+        $dates = [];
+
+        while ($cursor->lessThanOrEqualTo($limit)) {
+            $dates[] = $cursor->toDateString();
+            $cursor = $cursor->addDay();
+        }
+
+        return $dates;
     }
 
     private function timezone(): string
