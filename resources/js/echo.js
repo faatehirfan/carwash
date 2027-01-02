@@ -12,3 +12,23 @@ window.Echo = new Echo({
     forceTLS: (import.meta.env.VITE_REVERB_SCHEME ?? 'https') === 'https',
     enabledTransports: ['ws', 'wss'],
 });
+
+const connection = window.Echo.connector?.pusher?.connection;
+
+if (connection) {
+    let wasConnected = false;
+    let needsResync = false;
+
+    connection.bind('state_change', ({ current }) => {
+        if (current === 'connected') {
+            if (wasConnected && needsResync) {
+                window.dispatchEvent(new CustomEvent('echo:reconnected'));
+            }
+
+            wasConnected = true;
+            needsResync = false;
+        } else if (wasConnected && (current === 'unavailable' || current === 'disconnected' || current === 'connecting')) {
+            needsResync = true;
+        }
+    });
+}
